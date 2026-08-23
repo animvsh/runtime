@@ -237,7 +237,13 @@ app.get("/api/skills/manifest", async (c) => {
   const versions = assertData(result) as Array<Record<string, unknown>>;
   const capabilities = await auth.client.database.from("capabilities").select("id, slug, name, summary, risk");
   const byId = new Map((assertData(capabilities) as Array<Record<string, unknown>>).map((item) => [item.id, item]));
-  return c.json({ generatedAt: new Date().toISOString(), skills: versions.map((version) => ({ ...version, capability: byId.get(version.capability_id) })) });
+  const seen = new Set<unknown>();
+  const latest = versions.filter((version) => {
+    if (seen.has(version.capability_id)) return false;
+    seen.add(version.capability_id);
+    return true;
+  });
+  return c.json({ generatedAt: new Date().toISOString(), skills: latest.map((version) => ({ ...version, capability: byId.get(version.capability_id) })) });
 });
 
 app.post("/api/executions/preview", async (c) => {
