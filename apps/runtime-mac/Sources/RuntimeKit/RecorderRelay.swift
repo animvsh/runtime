@@ -41,6 +41,31 @@ public final class RecorderRelay: ObservableObject {
         return events
     }
 
+    public func record(
+        kind: String,
+        route: String = "/native/tbone-access",
+        fields: [String: JSONValue],
+        status: Int? = nil,
+        entityID: String? = nil,
+        outcome: String? = nil
+    ) {
+        guard isRecording else { return }
+        let event = RecordingEvent(
+            sequence: events.count + 1,
+            occurredAt: ISO8601DateFormatter().string(from: Date()),
+            source: "mac-app",
+            kind: kind,
+            route: route,
+            target: RecordingTarget(role: nil, label: "T-Bone Access Desk", stableId: "native-access-grant"),
+            fields: fields,
+            result: status == nil && entityID == nil && outcome == nil
+                ? nil
+                : RecordingResult(status: status, entityId: entityID, outcome: outcome)
+        )
+        events.append(event)
+        eventCount = events.count
+    }
+
     private nonisolated func accept(_ connection: NWConnection) {
         connection.start(queue: queue)
         receive(connection, buffer: Data())

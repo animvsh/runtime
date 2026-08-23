@@ -10,13 +10,18 @@ struct ContentView: View {
     @State private var role = "viewer"
     @State private var days = 7
     @State private var justification = "Partner collaboration for the Beacon launch"
+    @State private var teachEmployee = "Maya Chen"
+    @State private var teachProject = "Project Atlas"
+    @State private var teachRole = "editor"
+    @State private var teachDays = 30
+    @State private var teachJustification = "Customer project collaboration"
 
     var body: some View {
         ZStack {
             LinearGradient(colors: [Color(red: 0.08, green: 0.06, blue: 0.15), Color(red: 0.025, green: 0.035, blue: 0.055)], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea()
             if store.signedIn { dashboard } else { login }
         }
-        .frame(minWidth: 900, minHeight: 620)
+        .frame(minWidth: 960, minHeight: 760)
         .preferredColorScheme(.dark)
     }
 
@@ -42,6 +47,7 @@ struct ContentView: View {
     private var dashboard: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack { Text("runtime").font(.title2.bold()); Spacer(); Text(store.memberName).foregroundStyle(.secondary); Button("Sign out") { store.logout() }.buttonStyle(.plain) }
+            nativeToolCard
             HStack(alignment: .top, spacing: 18) {
                 recorderCard
                 workflowCard
@@ -56,13 +62,60 @@ struct ContentView: View {
 
     private var recorderCard: some View {
         card {
-            Label("Semantic recorder", systemImage: store.relay.isRecording ? "record.circle.fill" : "record.circle").font(.headline).foregroundStyle(store.relay.isRecording ? .red : .primary)
+            Label("Native semantic recorder", systemImage: store.relay.isRecording ? "record.circle.fill" : "record.circle").font(.headline).foregroundStyle(store.relay.isRecording ? .red : .primary)
             Text(store.relay.isRecording ? "Recording \(store.relay.eventCount) safe events" : "Press fn anywhere to start").font(.title2.bold())
-            Text("Runtime captures routes, field meaning, chosen values, outcomes, and verification—never cookies, passwords, or raw page content.").foregroundStyle(.secondary)
-            HStack { Button(store.relay.isRecording ? "Stop recording" : "Start recording") { Task { await store.toggleRecording() } }.buttonStyle(.borderedProminent); Text(store.relay.isListening ? "Relay online" : "Relay offline").font(.caption).foregroundStyle(.secondary) }
-            Divider()
-            Text("Extension pairing token").font(.caption).foregroundStyle(.secondary)
-            Text(store.pairingToken).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+            Text("The built-in T-Bone tool sends routes, field meaning, chosen values, outcomes, and verification directly to Runtime—never cookies, passwords, or raw page content.").foregroundStyle(.secondary)
+            HStack {
+                Button(store.relay.isRecording ? "Stop and create skill" : "Start teaching") { Task { await store.toggleRecording() } }.buttonStyle(.borderedProminent)
+                Text("No browser extension required").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var nativeToolCard: some View {
+        card {
+            HStack {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("T-Bone Access Desk").font(.headline)
+                    Text("Custom company tool · built into the Mac app").foregroundStyle(.secondary)
+                }
+                Spacer()
+                Label(store.relay.isRecording ? "Teaching Runtime" : "Ready", systemImage: store.relay.isRecording ? "record.circle.fill" : "checkmark.circle.fill")
+                    .foregroundStyle(store.relay.isRecording ? .red : .green)
+            }
+            HStack(spacing: 12) {
+                Picker("Employee", selection: $teachEmployee) {
+                    ForEach(store.employees) { Text($0.name).tag($0.name) }
+                }
+                Picker("Project", selection: $teachProject) {
+                    ForEach(store.projects) { Text($0.name).tag($0.name) }
+                }
+                Picker("Role", selection: $teachRole) {
+                    Text("Viewer").tag("viewer")
+                    Text("Editor").tag("editor")
+                    Text("Admin").tag("admin")
+                }
+                Stepper("\(teachDays) days", value: $teachDays, in: 1...365)
+            }
+            TextField("Justification", text: $teachJustification).textFieldStyle(.roundedBorder)
+            HStack {
+                Button("Grant access") {
+                    Task {
+                        await store.performNativeGrant(
+                            employee: teachEmployee,
+                            project: teachProject,
+                            role: teachRole,
+                            days: teachDays,
+                            justification: teachJustification
+                        )
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!store.relay.isRecording || store.isBusy || store.employees.isEmpty || store.projects.isEmpty)
+                Text(store.nativeGrantResult.isEmpty ? "Press fn, perform the grant here, then press fn again." : store.nativeGrantResult)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

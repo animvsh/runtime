@@ -14,6 +14,9 @@ final class RuntimeStore: ObservableObject {
     @Published var codexOutput = ""
     @Published var codexSessionID: String?
     @Published var isBusy = false
+    @Published var employees: [TboneEntity] = []
+    @Published var projects: [TboneEntity] = []
+    @Published var nativeGrantResult = ""
 
     let relay = RecorderRelay()
     private let hotkey = FnHotkeyMonitor()
@@ -49,7 +52,10 @@ final class RuntimeStore: ObservableObject {
             let me = try await RuntimeAPI.shared.me()
             memberName = me.member.display_name
             device = try await RuntimeAPI.shared.registerDevice(name: Host.current().localizedName ?? "Runtime Mac")
-            status = "Connected"
+            let catalog = try await TboneClient.catalog()
+            employees = catalog.employees
+            projects = catalog.projects
+            status = "Connected · native T-Bone tool ready"
         }
     }
 
@@ -62,7 +68,51 @@ final class RuntimeStore: ObservableObject {
         await perform("Starting recording") {
             let recording = try await RuntimeAPI.shared.startRecording(deviceID: device.id, title: "Grant T-Bone project access", targetOrigin: RuntimeSettings.tboneURL.absoluteString)
             relay.begin(recordingID: recording.id)
+            relay.record(kind: "navigate", fields: ["page": .string("grant-project-access")])
             status = "Recording · press fn to stop"
+        }
+    }
+
+    func performNativeGrant(employee: String, project: String, role: String, days: Int, justification: String) async {
+        guard relay.isRecording else {
+            errorMessage = "Press fn to start teaching Runtime before granting access"
+            return
+        }
+        await perform("Creating and verifying T-Bone access") {
+            relay.record(kind: "select", fields: ["field": .string("employee"), "value": .string(employee)])
+            relay.record(kind: "select", fields: ["field": .string("project"), "value": .string(project)])
+            relay.record(kind: "select", fields: ["field": .string("role"), "value": .string(role)])
+            relay.record(kind: "select", fields: ["field": .string("days"), "value": .number(Double(days))])
+            relay.record(kind: "submit", fields: [
+                "employee": .string(employee),
+                "project": .string(project),
+                "role": .string(role),
+                "days": .number(Double(days)),
+                "justification": .string(justification),
+            ])
+            do {
+                let grantID = try await TboneClient.grant(
+                    employee: employee,
+                    project: project,
+                    role: role,
+                    days: days,
+                    justification: justification
+                )
+                relay.record(kind: "api-result", fields: [:], status: 201, entityID: grantID, outcome: "success")
+                try await TboneClient.verify(grantID: grantID, expectedRole: role)
+                relay.record(
+                    kind: "verification",
+                    fields: ["employee": .string(employee), "project": .string(project), "role": .string(role)],
+                    status: 200,
+                    entityID: grantID,
+                    outcome: "success"
+                )
+                nativeGrantResult = "\(employee) now has \(role) access to \(project)"
+                status = "Grant verified · press fn to create the skill"
+            } catch {
+                relay.record(kind: "api-result", fields: [:], status: 500, outcome: "failure")
+                throw error
+            }
         }
     }
 

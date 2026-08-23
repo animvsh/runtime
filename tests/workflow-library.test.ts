@@ -20,6 +20,12 @@ describe("Tigon workflow library demo", () => {
     expect(html).toContain("Processing recording");
     expect(html).toContain("Creating skill");
     expect(html).toContain("Deploying skill");
+    expect(html).toContain("Live capture");
+    expect(html).toContain("Screen + system activity");
+    expect(html).toContain("event-count");
+    expect(html).toContain("confidence");
+    expect(html).toContain("setInterval(updateClock,30000)");
+    expect(html).toContain("@keyframes wave");
   });
 
   test("guards the secret recording controls to Giwin", () => {

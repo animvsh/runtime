@@ -31,6 +31,7 @@ public struct RecordingTarget: Codable, Sendable {
     public var role: String?
     public var label: String?
     public var stableId: String?
+
     public init(role: String? = nil, label: String? = nil, stableId: String? = nil) {
         self.role = role; self.label = label; self.stableId = stableId
     }
@@ -62,6 +63,12 @@ public struct RecordingResult: Codable, Sendable {
     public var status: Int?
     public var entityId: String?
     public var outcome: String?
+
+    public init(status: Int?, entityId: String?, outcome: String?) {
+        self.status = status
+        self.entityId = entityId
+        self.outcome = outcome
+    }
 }
 
 public struct RecordingEvent: Codable, Sendable {
@@ -73,6 +80,17 @@ public struct RecordingEvent: Codable, Sendable {
     public let target: RecordingTarget
     public let fields: [String: JSONValue]
     public let result: RecordingResult?
+
+    public init(sequence: Int, occurredAt: String, source: String, kind: String, route: String, target: RecordingTarget, fields: [String: JSONValue], result: RecordingResult?) {
+        self.sequence = sequence
+        self.occurredAt = occurredAt
+        self.source = source
+        self.kind = kind
+        self.route = route
+        self.target = target
+        self.fields = fields
+        self.result = result
+    }
 }
 
 public struct SkillCapability: Codable, Sendable {

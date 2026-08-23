@@ -5,7 +5,7 @@ Repository: `/Users/animesh/Documents/ChatGPT/runtime`
 Branch: `main`
 Last updated: 2026-08-23
 
-> Implementation update: the repository now contains the native SwiftUI Mac app, `fn` recorder toggle, Chrome semantic recorder, InsForge schema/RLS, Runtime Cloud compiler and skill registry, custom T-Bone tool, confirmation-gated Runtime CLI, Codex harness runner, Railway deployment files, and automated two-identity production scenario. Any older statement below saying that no code or infrastructure exists is historical planning context.
+> Implementation update: the repository now contains the self-contained native SwiftUI Mac app, built-in T-Bone Access Desk, `fn` recorder toggle, optional Chrome bridge, InsForge schema/RLS, Runtime Cloud compiler and skill registry, confirmation-gated Runtime CLI, Codex harness runner, Railway deployment files, and automated two-identity production scenario. Any older statement below saying that no code or infrastructure exists is historical planning context.
 
 ## 1. What Runtime is
 
