@@ -1,0 +1,14 @@
+{
+  "name": "@runtime/core",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@insforge/sdk": "^1.5.2",
+    "jose": "^6.1.0",
+    "zod": "^4.1.5"
+  }
+}

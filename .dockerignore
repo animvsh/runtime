@@ -1,0 +1,8 @@
+.git
+.build
+dist
+docs
+node_modules
+apps/runtime-mac/.build
+*.app
+.env*

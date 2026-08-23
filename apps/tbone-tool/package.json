@@ -1,0 +1,14 @@
+{
+  "name": "@runtime/tbone-tool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/index.ts"
+  },
+  "dependencies": {
+    "@runtime/core": "workspace:*",
+    "hono": "^4.9.6",
+    "zod": "^4.1.5"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "runtime-demo",
+  "private": true,
+  "packageManager": "bun@1.3.8",
+  "workspaces": [
+    "apps/runtime-cloud",
+    "apps/tbone-tool",
+    "packages/runtime-core"
+  ],
+  "scripts": {
+    "dev:cloud": "bun --hot apps/runtime-cloud/src/index.ts",
+    "dev:tbone": "bun --hot apps/tbone-tool/src/index.ts",
+    "build:pages": "bun scripts/export-pages.ts",
+    "test": "bun test",
+    "test:e2e": "bun scripts/e2e-demo.ts",
+    "typecheck": "bunx tsc --noEmit",
+    "check": "bun run typecheck && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.2"
+  }
+}
